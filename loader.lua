@@ -1,13 +1,13 @@
--- loader.lua : เช็ก PlaceId แล้วรันสคริปต์ของแมพนั้น
 if not game:IsLoaded() then game.Loaded:Wait() end
 task.wait(2)
 
 local Scripts = {
-    [91350038154849]  = "https://raw.githubusercontent.com/tlekabi12/durian-script/refs/heads/main/Tscriptdurian.lua", -- Durian Garden
-    [142823291]       = "https://raw.githubusercontent.com/tlekabi12/mm2/refs/heads/main/Mm2", -- Murder Mystery 2
-    [104549080643413] = "https://raw.githubusercontent.com/tlekabi12/Mhnk-script/main/mhnk.luau", -- MAHANAKHON
-    [92700843475315]  = "https://raw.githubusercontent.com/tlekabi12/RiverHunter/refs/heads/main/RiverHunter.lua", -- River Hunter
-    [116750055341696] = "https://raw.githubusercontent.com/tlekabi12/Buddha/refs/heads/main/AmuletRoad.lua", -- Amulet Road (ถนนพระเครื่อง)
+    [91350038154849]  = "https://raw.githubusercontent.com/tlekabi12/durian-script/refs/heads/main/Tscriptdurian.lua",
+    [142823291]       = "https://raw.githubusercontent.com/tlekabi12/mm2/refs/heads/main/Mm2",
+    [104549080643413] = "https://raw.githubusercontent.com/tlekabi12/Mhnk-script/main/mhnk.luau",
+    [92700843475315]  = "https://raw.githubusercontent.com/tlekabi12/RiverHunter/refs/heads/main/RiverHunter.lua",
+    [116750055341696] = "https://raw.githubusercontent.com/tlekabi12/Buddha/refs/heads/main/AmuletRoad.lua",
+    [129481103505596] = "https://raw.githubusercontent.com/tlekabi12/SouthNative/refs/heads/main/Native",
 }
 
 local url = Scripts[game.PlaceId]
@@ -16,12 +16,9 @@ if not url then
     return
 end
 
--- ใส่ ?t=เวลา ต่อท้ายลิงก์ทุกครั้ง เพื่อข้ามแคชและดึงเวอร์ชันล่าสุดเสมอ
--- (ถ้าลิงก์มี ? อยู่แล้วจะใช้ &t= แทน)
 local separator = url:find("%?") and "&" or "?"
 local finalUrl = url .. separator .. "t=" .. os.time()
 
--- ดึงสคริปต์ ลองใหม่สูงสุด 3 ครั้ง
 local src, lastErr
 for attempt = 1, 3 do
     local ok, res = pcall(function() return game:HttpGet(finalUrl) end)
@@ -37,12 +34,11 @@ if not src then return end
 
 local fn, cerr = loadstring(src)
 if not fn then
-    -- ไฟล์บนเซิร์ฟเวอร์อาจมีโค้ดเก่าตกค้างต่อท้าย (หลังบรรทัด "end)(...)" ตัวแรก) ลองตัดส่วนท้ายทิ้งแล้วคอมไพล์ใหม่
     local _, cutEnd = src:find("\nend%)%(%.%.%.%)")
     if cutEnd then
         local fn2 = loadstring(src:sub(1, cutEnd))
         if fn2 then
-            warn("ไฟล์มีโค้ดตกค้างต่อท้าย: ตัดส่วนท้ายออกแล้วรันต่อ (ควรลบบรรทัดท้ายไฟล์บน GitHub)")
+            warn("ไฟล์มีโค้ดตกค้างต่อท้าย: ตัดส่วนท้ายออกแล้วรันต่อ")
             fn, cerr = fn2, nil
         end
     end
@@ -52,8 +48,6 @@ if not fn then
     return
 end
 
--- Durian Garden: เกมใช้ StreamingEnabled ทำให้ NPC ในโกดัง (Flex_Guy, ShanaKung) ไม่โผล่ถ้าอยู่ไกลจากจุด (0,0,0)
--- สคริปต์ทุเรียนรอ NPC นี้ไม่มีกำหนดเวลา เลยค้างและเมนูไม่ขึ้น: ขอให้เกมโหลดโซนโกดังก่อนค่อยรัน
 if game.PlaceId == 91350038154849 then
     pcall(function()
         game.Players.LocalPlayer:RequestStreamAroundAsync(Vector3.new(0, 3, 0), 10)
